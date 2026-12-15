@@ -1,0 +1,11 @@
+# Set yang sudah diuji: Python 3.11/3.12, termasuk Mac Intel (TensorFlow terbaru tidak ada untuk Mac Intel)
+tensorflow==2.16.2
+keras==3.13.2
+numpy<2
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+opencv-python-headless<4.11
+scikit-image<0.25
+lime

@@ -1,0 +1,8 @@
+[phases.setup]
+nixPkgs = ["python311", "libGL", "libGLU", "glib"]
+
+[phases.install]
+cmds = ["pip install -r backend/requirements.txt"]
+
+[start]
+cmd = "cd backend && KERAS_BACKEND=tensorflow uvicorn app:app --host 0.0.0.0 --port $PORT"

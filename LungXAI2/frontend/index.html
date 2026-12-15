@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LungXAI chest X-ray research dashboard prototype">
+  <title>LungXAI — Chest X-Ray Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="LungXAI home">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>Lung<span class="brand-light">XAI</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="prototype-pill"><i></i> Research Prototype</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">CHEST X-RAY CLASSIFICATION</p>
+          <h1>Chest X-Ray Analysis</h1>
+          <p class="intro-copy">Upload a chest X-ray image to compare three deep learning models and explore their explanations.</p>
+        </div>
+        <div class="privacy-note"><span class="shield">✓</span> Image is sent only to your own backend server</div>
+      </section>
+
+      <div class="notice status-banner hidden" id="statusBanner" role="status">
+        <span class="notice-icon">!</span>
+        <span id="statusText"></span>
+      </div>
+
+      <section class="panel upload-panel" aria-labelledby="upload-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="upload-title">Upload image</h2>
+            <p>Select a chest X-ray image to start the analysis.</p>
+          </div>
+          <span class="step-label">STEP 01</span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="imageInput">
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/jpg">
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <strong>Drop your X-ray image here</strong>
+          <span>or <span class="browse-text">browse files</span> from your device</span>
+          <small>PNG, JPG or JPEG · Recommended image size: 224 × 224 px or larger</small>
+        </label>
+
+        <div class="file-preview hidden" id="filePreview">
+          <img id="previewImage" alt="Uploaded chest X-ray preview">
+          <div class="file-meta">
+            <strong id="fileName">image.jpg</strong>
+            <span id="fileSize">0 KB</span>
+            <span class="file-ready"><i></i> Image ready</span>
+          </div>
+          <button class="icon-button" id="removeImage" type="button" aria-label="Remove image">×</button>
+        </div>
+
+        <div class="upload-actions">
+          <p class="helper-text" id="uploadMessage">No image selected yet.</p>
+          <button class="primary-button" id="analyzeButton" type="button" disabled>
+            Analyze image <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" id="results">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL OUTPUT</p>
+            <h2>Classification results</h2>
+            <p>Compare predicted classes and confidence scores across the three models.</p>
+          </div>
+          <span class="step-label">STEP 02</span>
+        </div>
+
+        <div class="model-grid">
+          <article class="model-card">
+            <div class="model-card-top"><span class="model-dot"></span><span>MODEL 01</span></div>
+            <h3>ResNet50</h3>
+            <div class="prediction-value" id="resnetPrediction">—</div>
+            <p class="muted">Predicted class</p>
+            <div class="confidence-row"><span>Confidence</span><strong id="resnetConfidence">—</strong></div>
+            <div class="progress-track"><span id="resnetBar"></span></div>
+            <ul class="probs" id="resnetProbs"></ul>
+          </article>
+          <article class="model-card">
+            <div class="model-card-top"><span class="model-dot"></span><span>MODEL 02</span></div>
+            <h3>DenseNet121</h3>
+            <div class="prediction-value" id="densePrediction">—</div>
+            <p class="muted">Predicted class</p>
+            <div class="confidence-row"><span>Confidence</span><strong id="denseConfidence">—</strong></div>
+            <div class="progress-track"><span id="denseBar"></span></div>
+            <ul class="probs" id="denseProbs"></ul>
+          </article>
+          <article class="model-card">
+            <div class="model-card-top"><span class="model-dot"></span><span>MODEL 03</span></div>
+            <h3>EfficientNetB0</h3>
+            <div class="prediction-value" id="efficientPrediction">—</div>
+            <p class="muted">Predicted class</p>
+            <div class="confidence-row"><span>Confidence</span><strong id="efficientConfidence">—</strong></div>
+            <div class="progress-track"><span id="efficientBar"></span></div>
+            <ul class="probs" id="efficientProbs"></ul>
+          </article>
+        </div>
+        <div class="notice" id="modelNotice">
+          <span class="notice-icon">i</span>
+          <span>Upload an image and press “Analyze image” to see each model's prediction.</span>
+        </div>
+      </section>
+
+      <section class="panel xai-panel" id="xai">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL EXPLAINABILITY</p>
+            <h2>Explainable AI (XAI)</h2>
+            <p>Inspect the image regions that contribute to each model prediction.</p>
+          </div>
+          <span class="step-label">STEP 03</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="XAI methods">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-method="gradcam">Grad-CAM</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-method="gradcampp">Grad-CAM++</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-method="lime">LIME</button>
+        </div>
+
+        <div class="xai-content">
+          <div class="xai-image-wrap">
+            <div class="image-placeholder" id="xaiPlaceholder">
+              <div class="placeholder-symbol">◎</div>
+              <strong>Visualization preview</strong>
+              <span>Upload and analyze an image to display the XAI output.</span>
+            </div>
+            <img id="xaiImage" class="hidden" alt="XAI visualization output">
+            <span class="image-caption" id="xaiCaption">No visualization available</span>
+          </div>
+          <div class="xai-description">
+            <span class="method-tag" id="methodTag">GRAD-CAM</span>
+            <h3 id="methodTitle">Gradient-weighted Class Activation Mapping</h3>
+            <p id="methodDescription">Grad-CAM highlights image regions that contribute to a selected class prediction by using gradients flowing into the final convolutional layer.</p>
+            <div class="legend">
+              <span><i class="low"></i> Lower attention</span>
+              <div class="legend-gradient"></div>
+              <span><i class="high"></i> Higher attention</span>
+            </div>
+            <div class="select-row">
+              <label for="xaiModel">Model</label>
+              <select id="xaiModel">
+                <option value="resnet">ResNet50</option>
+                <option value="dense">DenseNet121</option>
+                <option value="efficient">EfficientNetB0</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <p class="footnote">XAI images are generated on demand by the backend (Grad-CAM / Grad-CAM++ on the last convolutional feature map, LIME via superpixel perturbation). The explained class is the model's top predicted class.</p>
+      </section>
+
+      <section class="panel evaluation-panel" id="evaluation">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EXPERIMENTAL VALIDATION</p>
+            <h2>Research evaluation</h2>
+            <p>Quantitative XAI evaluation metrics calculated for the analyzed image.</p>
+          </div>
+          <span class="step-label">STEP 04</span>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card" data-metric="pointing_game"><span>Pointing Game Score</span><strong>—</strong><small>Localization · RQ1</small></article>
+          <article class="metric-card" data-metric="energy_based"><span>Energy-Based Metric</span><strong>—</strong><small>Localization · RQ1</small></article>
+          <article class="metric-card" data-metric="spearman"><span>Spearman Correlation</span><strong>—</strong><small>Consistency · RQ2</small></article>
+          <article class="metric-card" data-metric="topk_overlap"><span>Top-K Overlap</span><strong>—</strong><small>Consistency · RQ2</small></article>
+          <article class="metric-card" data-metric="occlusion"><span>Occlusion Test</span><strong>—</strong><small>Shortcut analysis · RQ3</small></article>
+          <article class="metric-card" data-metric="deletion_insertion_auc"><span>Deletion / Insertion AUC</span><strong>—</strong><small>Faithfulness</small></article>
+        </div>
+        <div class="evaluation-note"><span class="notice-icon">✓</span><span>Metrics are computed dynamically for the analyzed chest X-ray image according to the evaluation methods in <code>testing.ipynb</code>.</span></div>
+      </section>
+
+      <footer class="footer">
+        <div class="brand footer-brand"><span class="brand-mark"><span></span><span></span></span><span>Lung<span class="brand-light">XAI</span></span></div>
+        <p>Research prototype for chest X-ray classification and explainability.</p>
+        <span class="disclaimer">For research and educational purposes only · Not for clinical diagnosis</span>
+      </footer>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <!-- 
+    PRODUCTION CONFIG:
+    Jika frontend & backend beda domain (misal frontend di Arenhost, backend di Railway),
+    uncomment baris di bawah dan ganti URL dengan URL Railway kamu.
+    Jika frontend & backend SATU domain/server, biarkan ter-comment.
+  -->
+  <!-- <script>window.LUNGXAI_API_BASE = "https://YOUR-APP.railway.app";</script> -->
+  <script src="script.js"></script>
+</body>
+</html>

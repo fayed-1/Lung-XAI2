@@ -1,0 +1,32 @@
+{
+  "pointing_game": {
+    "resnet": 0.234,
+    "dense": 0.372,
+    "efficient": 0.407
+  },
+  "energy_based": {
+    "resnet": 0.252,
+    "dense": 0.274,
+    "efficient": 0.285
+  },
+  "spearman": {
+    "resnet": 0.101,
+    "dense": 0.183,
+    "efficient": 0.170
+  },
+  "topk_overlap": {
+    "resnet": 0.250,
+    "dense": 0.288,
+    "efficient": 0.299
+  },
+  "occlusion": {
+    "resnet": 0.700,
+    "dense": 0.725,
+    "efficient": 0.683
+  },
+  "deletion_insertion_auc": {
+    "resnet": 0.390,
+    "dense": 0.371,
+    "efficient": 0.372
+  }
+}
