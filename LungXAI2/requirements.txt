@@ -1,0 +1,9 @@
+streamlit>=1.40.0
+tensorflow==2.16.2
+keras==3.13.2
+numpy<2
+pillow
+opencv-python-headless<4.11
+scikit-image<0.25
+scipy
+lime
