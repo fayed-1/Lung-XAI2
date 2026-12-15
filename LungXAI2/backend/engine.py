@@ -184,7 +184,8 @@ def evaluate_model_xai(entry: dict, img_uint8: np.ndarray, class_idx: int, initi
     i3[cam_full >= t40] = 0
     del_probs = predict_proba(entry, np.stack([i1, i2, i3]))[:, class_idx]
     curve = np.array([initial_prob, del_probs[0], del_probs[1], del_probs[2]]) / (float(initial_prob) + 1e-8)
-    auc_del = float(np.trapz(curve, dx=0.333))
+    trapz_fn = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
+    auc_del = float(trapz_fn(curve, dx=0.333))
     faithfulness = round(float(np.clip(1.0 - (auc_del / 1.0), 0.0, 1.0)), 3)
 
     return {

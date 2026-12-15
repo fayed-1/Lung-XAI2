@@ -1,9 +1,9 @@
 streamlit>=1.40.0
-tensorflow==2.16.2
-keras==3.13.2
-numpy<2
+tensorflow-cpu>=2.20.0; sys_platform == "linux"
+tensorflow>=2.16.2; sys_platform != "linux"
+keras>=3.13.2
 pillow
-opencv-python-headless<4.11
-scikit-image<0.25
+opencv-python-headless
+scikit-image
 scipy
 lime
